@@ -1,0 +1,277 @@
+# Deadbuild — Deadlock Builds-as-Code Contract (Latest Build · Dec 10, 2026 · Client ID 6909)
+> Live browser & Studio: https://deadbuild.com/
+> Canonical machine-readable reference: https://deadbuild.com/llms.txt
+
+## Strict YAML Grammar (schema_version: 1)
+- Return ONLY a fenced ```yaml``` document (<= 128 KiB, no YAML anchors `&` or aliases `*`). Unknown keys fail compilation strictly.
+- Top-level allowed keys: `schema_version` (1), `hero`, `patch` (6909), `name` (<=50 chars), `origin_build_id`, `hero_build_id`, `language`, `tags` (max 3), `skill_order` (16 digits `1`-`4` + spaces, max 4 of each), `description` (<=512 chars plain text), `categories`.
+- `language`: accepts Valve ELanguage integer IDs (`0` en, `1` de, `2` fr, `3` it, `4` ko, `5` es, `6` zh, `7` zh-tw, `8` ru, `9` th, `10` ja, `11` pt, `12` pl, `14` nl, `19` cs, `21` tr, `22` pt-br, `25` uk, `26` es-419, `27` vi, `28` id) OR ISO codes (`en`, `zh`, `ru`, `ko`, `ja`, `de`, `fr`, `es`, `pt`, `pt-br`, `pl`, `it`, `tr`, `uk`, `cs`, `th`, `vi`, `id`, `nl`). Unknown strings fail `--strict`.
+- `tags`: max 3 standard tags, hero ability names, or item names. Always quote any tag containing commas or YAML punctuation (e.g. `tags: [spirit, damage, "Rule, Ratannia!"]` or a YAML block list).
+- Category allowed keys: `name`, `note`, `optional` (bool), `pair` (bool), `cols` (1-12), `size` (`WxH`, 1–4 digits per axis), `items`.
+- Item object allowed keys (uniform YAML objects ONLY; NO `|` pipe shorthand): `item`, `imbue`, `sell` (int 1-100, higher sold FIRST), `note` (plain text: `<= 140` chars recommended, `> 160` shrinks in tooltips & deducts score, `200` hard cap; NO Markdown/HTML).
+
+```yaml
+schema_version: 1
+hero: Seven
+patch: 6909
+name: "Tempo Ball + Ult Seven"
+tags: [spirit, damage, Storm Cloud]
+skill_order: "1234 1113 3322 2444"
+description: "Plain text overview (<=512 chars, no Markdown/HTML)."
+categories:
+  - name: "Lane · 0-8m"
+    pair: true
+    items:
+      - item: Mystic Expansion
+        imbue: Lightning Ball
+        note: Bigger Ball radius for wave clear and lane harass.
+      - item: Restorative Shot
+        sell: 99
+        note: Early lane sustain vs poke; Quickbuy sells first once slots fill.
+  - name: "Situational Counters"
+    optional: true
+    items:
+      - item: Healbane
+        note: Buy early vs heavy lane healing (Abrams, Geist, Kelvin).
+```
+
+## Build Quality Rubric (v2026.1 — 100 pts across 5 Pillars)
+- **Core Validity (20 pts):** Core (`optional: false`) items live Tier 1-4 (10; `optional: true` meme/joke items are NOT penalized), wire/char limits clean (5), legal imbues & no Core duplicates (5). Any Core removed item or wire overflow caps score at <=55.
+- **Quickbuy Craft (25 pts):** Core fits <=12 slots after auto-sells with realistic mid/late-game progression (>=12k Core souls & Tier III-IV scaling) (12), safe sells — never prematurely auto-sell a direct or transitive multi-hop upgrade component or Tier IV (6,400) item (5), components precede upgrades (4), situational boxes marked `optional: true` + at least one optional category (4).
+- **Skills & Imbues (20 pts):** Complete 16-step `skill_order` (10), valid `imbue` on all imbue items (10). ONLY the live imbue items accept `imbue`; Echo Shard is slots 1-3 (non-ult) only.
+- **Notes & Clarity (25 pts):** Substantive plain-text notes (CJK-aware, >=75% target) on Core items (10) and Optional counter items (8), clear category titles & overview (4), zero Markdown/HTML and notes <=160 chars (140 recommended) (3).
+- **Shop Layout (10 pts):** Zero clipping boxes at 1012px (7), clean multi-stage structure with concise titles & no >16-item dumps (3).
+
+## Polishing Human Builds
+- Preserve healthy live Core items unless outdated/removed or user explicitly requests a rework.
+- Focus highest impact on: Quickbuy 12-slot `sell` priorities (preserving 4.8k category spikes), crisp matchup/timing `note`s, missing `imbue` targets, renaming `Untitled Category` boxes, marking situational boxes `optional: true`, and fixing clipping boxes.
+
+# Deadlock Live Shop & Hero Ground Truth (Latest Build · Dec 10, 2026 · Client ID 6909)
+ONLY use exact item names listed below (156 standard Tier 1-4 shopable items). Never invent, use removed items, or include Tier 5 Street Brawl (9,999 soul) items in standard match builds.
+Legend: `[active]` = active item, `[imbue]` = MUST set `imbue` (ONLY these 9 items accept `imbue`!), `[imbue:non-ult]` = slots 1-3 only, `<- Comp` = upgrades from component, `-> Upg` = upgrades into later item (NEVER put `sell` on a component you upgrade in Core).
+
+## Standard Build Tags (max 3 total; may also use hero ability or item names)
+weapon, vitality, spirit, complexity_1, complexity_2, complexity_3, damage, utility, healing, crowd_control, mobility, melee, debuff
+
+## Playable Heroes & Abilities (44 heroes)
+- **Abrams** (`abrams`): [1] Siphon Life | [2] Shoulder Charge | [3] Infernal Resilience | [4] Seismic Impact
+- **Apollo** (`apollo`): [1] Disengaging Sigil | [2] Riposte | [3] Flawless Advance | [4] Itani Lo Sahn
+- **Baba** (`baba`): [1] Threadsap | [2] Granny Long Legs | [3] Baba's Brew | [4] Feed The Birds
+- **Bebop** (`bebop`): [1] Exploding Uppercut | [2] Sticky Bomb | [3] Grapple Arm | [4] Hyper Beam
+- **Billy** (`billy`): [1] Bashdown | [2] Rising Ram | [3] Blasted | [4] Chain Gang
+- **Calico** (`calico`): [1] Gloom Bombs | [2] Leaping Slash | [3] Ava | [4] Return to Shadows
+- **Celeste** (`celeste`): [1] Light Eater | [2] Dazzling Trick | [3] Radiant Daggers | [4] Shining Wonder
+- **Deadman Danny** (`deadman-danny`): [1] Strix Salvo | [2] Chimera Mk1 | [3] Jettison Fuel | [4] Close The Deal
+- **Drifter** (`drifter`): [1] Rend | [2] Stalker's Mark | [3] Bloodscent | [4] Eternal Night
+- **Dynamo** (`dynamo`): [1] Kinetic Pulse | [2] Quantum Entanglement | [3] Rejuvenating Aurora | [4] Singularity
+- **Graves** (`graves`): [1] Jar of Dead | [2] Grasping Hands | [3] Essence Theft | [4] Borrowed Decree
+- **Grey Talon** (`grey-talon`): [1] Charged Shot | [2] Rain of Arrows | [3] Spirit Snare | [4] Guided Owl
+- **Haze** (`haze`): [1] Sleep Dagger | [2] Smoke Bomb | [3] Fixation | [4] Bullet Dance
+- **Holliday** (`holliday`): [1] Powder Keg | [2] Bounce Pad | [3] Crackshot | [4] Spirit Lasso
+- **Infernus** (`infernus`): [1] Napalm | [2] Flame Dash | [3] Afterburn | [4] Concussive Combustion
+- **Ivy** (`ivy`): [1] Entangling Thorns | [2] Kudzu Connection | [3] Stone Form | [4] Air Drop
+- **Kelvin** (`kelvin`): [1] Frost Grenade | [2] Ice Path | [3] Arctic Beam | [4] Frozen Shelter
+- **Lady Geist** (`lady-geist`): [1] Essence Bomb | [2] Life Drain | [3] Malice | [4] Soul Exchange
+- **Lash** (`lash`): [1] Ground Strike | [2] Grapple | [3] Flog | [4] Death Slam
+- **McGinnis** (`mcginnis`): [1] Mini Turret | [2] Medicinal Specter | [3] Spectral Wall | [4] Heavy Barrage
+- **Mina** (`mina`): [1] Rake | [2] Sanguine Retreat | [3] Love Bites | [4] Nox Nostra
+- **Mirage** (`mirage`): [1] Fire Scarabs | [2] Dust Devil | [3] Djinn's Mark | [4] Traveler
+- **Mo & Krill** (`mo-krill`): [1] Scorn | [2] Burrow | [3] Sand Blast | [4] Combo
+- **Nurse Harrow** (`nurse-harrow`): [1] Leech Therapy | [2] Wretched Vapors | [3] Healing Needles | [4] Lurking Terrors
+- **Paige** (`paige`): [1] Bookwyrm | [2] Plot Armor | [3] Captivating Read | [4] Rallying Charge
+- **Paradox** (`paradox`): [1] Pulse Grenade | [2] Time Wall | [3] Kinetic Carbine | [4] Paradoxical Swap
+- **Pocket** (`pocket`): [1] Barrage | [2] Flying Cloak | [3] Enchanter's Satchel | [4] Affliction
+- **Rat King** (`rat-king`): [1] Scrap Grenade | [2] Rat Swarm | [3] Royal Pestments | [4] Rule, Ratannia!
+- **Rem** (`rem`): [1] Pillow Toss | [2] Tag Along | [3] Lil Helpers | [4] Naptime
+- **Seven** (`seven`): [1] Lightning Ball | [2] Static Charge | [3] Power Surge | [4] Storm Cloud
+- **Shiv** (`shiv`): [1] Serrated Knives | [2] Slice and Dice | [3] Bloodletting | [4] Killing Blow
+- **Silver** (`silver`): [1] Slam Fire | [2] Boot Kick | [3] Entangling Bola | [4] Lycan Curse
+- **Sinclair** (`sinclair`): [1] Vexing Bolt | [2] Spectral Assistant | [3] Rabbit Hex | [4] Audience Participation
+- **Solomon** (`solomon`): [1] Setup Bishop | [2] Kingside Knight | [3] Rook Battery | [4] Develop Queen
+- **The Doorman** (`the-doorman`): [1] Call Bell | [2] Doorway | [3] Luggage Cart | [4] Hotel Guest
+- **Venator** (`venator`): [1] Consecrating Grenade | [2] Gutshot | [3] Hex-Lined Snap Trap | [4] Ira Domini
+- **Victor** (`victor`): [1] Pain Battery | [2] Jumpstart | [3] Aura of Suffering | [4] Shocking Reanimation
+- **Vindicta** (`vindicta`): [1] Stake | [2] Flight | [3] Crow Familiar | [4] Assassinate
+- **Violet** (`violet`): [1] Living Ink | [2] Flow State | [3] Still Life | [4] Abstract Landscape
+- **Viscous** (`viscous`): [1] Splatter | [2] The Cube | [3] Puddle Punch | [4] Goo Ball
+- **Vyper** (`vyper`): [1] Screwjab Dagger | [2] Lethal Venom | [3] Slither | [4] Petrifying Bola
+- **Warden** (`warden`): [1] Alchemical Flask | [2] Willpower | [3] Binding Word | [4] Last Stand
+- **Wraith** (`wraith`): [1] Card Trick | [2] Project Mind | [3] Full Auto | [4] Telekinesis
+- **Yamato** (`yamato`): [1] Power Slash | [2] Flying Slash | [3] Crimson Slash | [4] Shadow Transformation
+
+## Items Requiring `imbue` (9)
+Ballistic Enchantment, Compress Cooldown, Duration Extender, Echo Shard (non-ult only, slots 1-3), Mercurial Magnum, Mystic Expansion, Mystic Reverb, Quicksilver Reload, Surge of Power
+
+## Weapon Items (53)
+### Weapon Tier 1 (800 Souls · 7)
+- Close Quarters -> Point Blank
+- Extended Magazine -> Escalating Resilience/Titanic Magazine
+- Headshot Booster -> Headhunter
+- High-Velocity Rounds -> Opening Rounds/Sharpshooter/Armor Piercer/Express Shot
+- Monster Rounds -> Cultist Sacrifice
+- Rapid Rounds -> Burst Fire/Swift Striker
+- Restorative Shot
+### Weapon Tier 2 (1,600 Souls · 16)
+- Active Reload
+- Fleetfoot [active]
+- Intensifying Magazine
+- Kinetic Dash <- Extra Stamina
+- Long Range -> Sharpshooter
+- Melee Charge -> Crushing Fists
+- Mystic Shot
+- Opening Rounds <- High-Velocity Rounds
+- Recharging Rush
+- Slowing Bullets -> Weighted Shots
+- Spirit Shredder -> Spirit Rend
+- Split Shot [active]
+- Stalker
+- Swift Striker <- Rapid Rounds
+- Titanic Magazine <- Extended Magazine
+- Weakening Headshot -> Crippling Headshot
+### Weapon Tier 3 (3,200 Souls · 19)
+- Alchemical Fire [active]
+- Ballistic Enchantment [imbue] <- Mystic Expansion
+- Berserker
+- Blood Tribute [active]
+- Burst Fire <- Rapid Rounds
+- Cultist Sacrifice [active] <- Monster Rounds
+- Escalating Resilience <- Extended Magazine
+- Express Shot <- High-Velocity Rounds
+- Headhunter <- Headshot Booster
+- Heroic Aura [active]
+- Hollow Point
+- Hunter's Aura
+- Point Blank <- Close Quarters
+- Shadow Weave [active] <- Sprint Boots
+- Sharpshooter <- Long Range+High-Velocity Rounds
+- Spirit Rend <- Spirit Shredder
+- Tesla Bullets -> Capacitor
+- Toxic Bullets
+- Weighted Shots <- Slowing Bullets
+### Weapon Tier 4 (6,400 Souls · 11)
+- Armor Piercer <- High-Velocity Rounds
+- Capacitor [active] <- Tesla Bullets
+- Crippling Headshot <- Weakening Headshot
+- Crushing Fists <- Melee Charge
+- Frenzy
+- Glass Cannon
+- Lucky Shot
+- Ricochet
+- Silencer
+- Spellslinger
+- Spiritual Overflow <- Spirit Lifesteal
+
+## Vitality Items (54)
+### Vitality Tier 1 (800 Souls · 8)
+- Extra Health -> Fortitude/Colossus
+- Extra Regen
+- Extra Stamina -> Stamina Mastery/Kinetic Dash/Arcane Surge
+- Grit [active] -> Weapon Shielding/Spirit Shielding/Guardian Ward/Reactive Barrier
+- Healing Rite [active] -> Rescue Beam/Healing Nova
+- Melee Lifesteal -> Lifestrike
+- Rebuttal
+- Sprint Boots -> Trophy Collector/Enduring Speed/Shadow Weave
+### Vitality Tier 2 (1,600 Souls · 15)
+- Battle Vest
+- Bullet Lifesteal -> Leech/Fury Trance/Vampiric Burst
+- Debuff Reducer -> Unstoppable/Spellbreaker
+- Enchanter's Emblem
+- Enduring Speed <- Sprint Boots -> Juggernaut
+- Guardian Ward [active] <- Grit -> Divine Barrier
+- Healbane
+- Healing Booster -> Healing Tempo
+- Reactive Barrier <- Grit -> Indomitable
+- Restorative Locket [active]
+- Return Fire [active]
+- Spirit Lifesteal -> Leech/Spiritual Overflow/Infuser
+- Spirit Shielding <- Grit
+- Trophy Collector <- Sprint Boots
+- Weapon Shielding <- Grit
+### Vitality Tier 3 (3,200 Souls · 14)
+- Bullet Resilience
+- Counterspell
+- Dispel Magic [active]
+- Fortitude <- Extra Health
+- Fury Trance [active] <- Bullet Lifesteal
+- Healing Nova [active] <- Healing Rite
+- Lifestrike <- Melee Lifesteal
+- Majestic Leap [active]
+- Metal Skin [active]
+- Rescue Beam [active] <- Healing Rite
+- Spirit Resilience
+- Stamina Mastery <- Extra Stamina
+- Veil Walker
+- Warp Stone [active]
+### Vitality Tier 4 (6,400 Souls · 17)
+- Cheat Death
+- Colossus [active] <- Extra Health
+- Divine Barrier [active] <- Guardian Ward
+- Diviner's Kevlar
+- Healing Tempo <- Healing Booster
+- Indomitable <- Reactive Barrier
+- Infuser [active] <- Spirit Lifesteal
+- Inhibitor
+- Juggernaut <- Enduring Speed
+- Leech <- Bullet Lifesteal+Spirit Lifesteal
+- Phantom Strike [active]
+- Plated Armor
+- Siphon Bullets
+- Spellbreaker <- Debuff Reducer
+- Unstoppable [active] <- Debuff Reducer
+- Vampiric Burst [active] <- Bullet Lifesteal
+- Witchmail
+
+## Spirit Items (49)
+### Spirit Tier 1 (800 Souls · 8)
+- Extra Charge -> Rapid Recharge
+- Extra Spirit -> Improved Spirit/Surge of Power
+- Golden Goose Egg [active]
+- Mystic Burst -> Tankbuster
+- Mystic Expansion [imbue] -> Greater Expansion/Ballistic Enchantment
+- Mystic Regeneration -> Radiant Regeneration
+- Rusted Barrel [active] -> Disarming Hex
+- Spirit Strike -> Spirit Snatch
+### Spirit Tier 2 (1,600 Souls · 12)
+- Arcane Surge <- Extra Stamina
+- Bullet Resist Shredder
+- Cold Front [active] -> Arctic Blast
+- Compress Cooldown [imbue] -> Superior Cooldown
+- Duration Extender [imbue] -> Superior Duration
+- Improved Spirit <- Extra Spirit -> Boundless Spirit
+- Mystic Slow -> Lightning Scroll
+- Mystic Vulnerability -> Escalating Exposure
+- Quicksilver Reload [imbue] -> Mercurial Magnum
+- Slowing Hex [active] -> Vortex Web
+- Spirit Sap [active] -> Focus Lens
+- Suppressor
+### Spirit Tier 3 (3,200 Souls · 13)
+- Decay [active]
+- Disarming Hex [active] <- Rusted Barrel
+- Greater Expansion <- Mystic Expansion
+- Knockdown [active]
+- Radiant Regeneration <- Mystic Regeneration
+- Rapid Recharge <- Extra Charge
+- Silence Wave [active]
+- Spirit Snatch <- Spirit Strike
+- Superior Cooldown <- Compress Cooldown -> Transcendent Cooldown
+- Superior Duration <- Duration Extender
+- Surge of Power [imbue] <- Extra Spirit
+- Tankbuster <- Mystic Burst
+- Torment Pulse
+### Spirit Tier 4 (6,400 Souls · 16)
+- Arctic Blast [active] <- Cold Front
+- Boundless Spirit <- Improved Spirit
+- Cursed Relic [active]
+- Echo Shard [active,imbue:non-ult]
+- Escalating Exposure <- Mystic Vulnerability
+- Ethereal Shift [active]
+- Focus Lens [active] <- Spirit Sap
+- Lightning Scroll <- Mystic Slow
+- Magic Carpet [active]
+- Mercurial Magnum [imbue] <- Quicksilver Reload
+- Mystic Reverb [imbue]
+- Refresher [active]
+- Scourge [active]
+- Spirit Burn
+- Transcendent Cooldown <- Superior Cooldown
+- Vortex Web [active] <- Slowing Hex
