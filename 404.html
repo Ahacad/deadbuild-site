@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0c0e0b" />
+  <title>404 — Page Not Found | Deadbuild</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c0e0b;
+      --panel: #161814;
+      --border: #2c3127;
+      --gold: #d7b174;
+      --gold-dim: #a98952;
+      --text: #ece5d5;
+      --muted: #9a968b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(215, 177, 116, 0.08), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    main {
+      width: 100%;
+      max-width: 480px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+    .code {
+      font-size: 3.5rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    a:hover, a:focus-visible {
+      border-color: var(--gold-dim);
+      background: rgba(215, 177, 116, 0.1);
+      outline: none;
+    }
+    a.primary {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #0c0e0b;
+    }
+    a.primary:hover, a.primary:focus-visible {
+      background: #e4c288;
+      border-color: #e4c288;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="code">404</div>
+    <h1>Page Not Found</h1>
+    <p>That Deadbuild hero, build, or static asset could not be found.</p>
+    <nav class="actions" aria-label="Deadbuild navigation">
+      <a class="primary" href="/">Browse Builds</a>
+      <a href="/winrates">Win Rates</a>
+      <a href="/studio">Studio</a>
+      <a href="/compare">Compare</a>
+    </nav>
+  </main>
+</body>
+</html>

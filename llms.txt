@@ -1,0 +1,453 @@
+# Deadbuild — Deadlock Builds-as-Code Contract (Latest Build · Dec 10, 2026 · Client ID 6909)
+> Live browser & Studio: https://deadbuild.com/
+> Canonical machine-readable reference: https://deadbuild.com/llms.txt
+
+## Strict YAML Grammar (schema_version: 1)
+- Return ONLY a fenced ```yaml``` document (<= 128 KiB, no YAML anchors `&` or aliases `*`). Unknown keys fail compilation strictly.
+- Top-level allowed keys: `schema_version` (1), `hero`, `patch` (6909), `name` (<=50 chars), `origin_build_id`, `hero_build_id`, `language`, `tags` (max 3), `skill_order` (16 digits `1`-`4` + spaces, max 4 of each), `description` (<=512 chars plain text), `categories`.
+- `language`: accepts Valve ELanguage integer IDs (`0` en, `1` de, `2` fr, `3` it, `4` ko, `5` es, `6` zh, `7` zh-tw, `8` ru, `9` th, `10` ja, `11` pt, `12` pl, `14` nl, `19` cs, `21` tr, `22` pt-br, `25` uk, `26` es-419, `27` vi, `28` id) OR ISO codes (`en`, `zh`, `ru`, `ko`, `ja`, `de`, `fr`, `es`, `pt`, `pt-br`, `pl`, `it`, `tr`, `uk`, `cs`, `th`, `vi`, `id`, `nl`). Unknown strings fail `--strict`.
+- `tags`: max 3 standard tags, hero ability names, or item names. Always quote any tag containing commas or YAML punctuation (e.g. `tags: [spirit, damage, "Rule, Ratannia!"]` or a YAML block list).
+- Category allowed keys: `name`, `note`, `optional` (bool), `pair` (bool), `cols` (1-12), `size` (`WxH`, 1–4 digits per axis), `items`.
+- Item object allowed keys (uniform YAML objects ONLY; NO `|` pipe shorthand): `item`, `imbue`, `sell` (int 1-100, higher sold FIRST), `note` (plain text: `<= 140` chars recommended, `> 160` shrinks in tooltips & deducts score, `200` hard cap; NO Markdown/HTML).
+
+```yaml
+schema_version: 1
+hero: Seven
+patch: 6909
+name: "Tempo Ball + Ult Seven"
+tags: [spirit, damage, Storm Cloud]
+skill_order: "1234 1113 3322 2444"
+description: "Plain text overview (<=512 chars, no Markdown/HTML)."
+categories:
+  - name: "Lane · 0-8m"
+    pair: true
+    items:
+      - item: Mystic Expansion
+        imbue: Lightning Ball
+        note: Bigger Ball radius for wave clear and lane harass.
+      - item: Restorative Shot
+        sell: 99
+        note: Early lane sustain vs poke; Quickbuy sells first once slots fill.
+  - name: "Situational Counters"
+    optional: true
+    items:
+      - item: Healbane
+        note: Buy early vs heavy lane healing (Abrams, Geist, Kelvin).
+```
+
+## Build Quality Rubric (v2026.1 — 100 pts across 5 Pillars)
+- **Core Validity (20 pts):** Core (`optional: false`) items live Tier 1-4 (10; `optional: true` meme/joke items are NOT penalized), wire/char limits clean (5), legal imbues & no Core duplicates (5). Any Core removed item or wire overflow caps score at <=55.
+- **Quickbuy Craft (25 pts):** Core fits <=12 slots after auto-sells with realistic mid/late-game progression (>=12k Core souls & Tier III-IV scaling) (12), safe sells — never prematurely auto-sell a direct or transitive multi-hop upgrade component or Tier IV (6,400) item (5), components precede upgrades (4), situational boxes marked `optional: true` + at least one optional category (4).
+- **Skills & Imbues (20 pts):** Complete 16-step `skill_order` (10), valid `imbue` on all imbue items (10). ONLY the live imbue items accept `imbue`; Echo Shard is slots 1-3 (non-ult) only.
+- **Notes & Clarity (25 pts):** Substantive plain-text notes (CJK-aware, >=75% target) on Core items (10) and Optional counter items (8), clear category titles & overview (4), zero Markdown/HTML and notes <=160 chars (140 recommended) (3).
+- **Shop Layout (10 pts):** Zero clipping boxes at 1012px (7), clean multi-stage structure with concise titles & no >16-item dumps (3).
+
+## Polishing Human Builds
+- Preserve healthy live Core items unless outdated/removed or user explicitly requests a rework.
+- Focus highest impact on: Quickbuy 12-slot `sell` priorities (preserving 4.8k category spikes), crisp matchup/timing `note`s, missing `imbue` targets, renaming `Untitled Category` boxes, marking situational boxes `optional: true`, and fixing clipping boxes.
+
+# Deadlock Live Shop & Hero Ground Truth (Latest Build · Dec 10, 2026 · Client ID 6909)
+ONLY use exact item names listed below (156 standard Tier 1-4 shopable items). Never invent, use removed items, or include Tier 5 Street Brawl (9,999 soul) items in standard match builds.
+Legend: `[active]` = active item, `[imbue]` = MUST set `imbue` (ONLY these 9 items accept `imbue`!), `[imbue:non-ult]` = slots 1-3 only, `<- Comp` = upgrades from component, `-> Upg` = upgrades into later item (NEVER put `sell` on a component you upgrade in Core).
+
+## Standard Build Tags (max 3 total; may also use hero ability or item names)
+weapon, vitality, spirit, complexity_1, complexity_2, complexity_3, damage, utility, healing, crowd_control, mobility, melee, debuff
+
+## Playable Heroes & Abilities (44 heroes)
+### Abrams (`abrams`)
+- [1] Siphon Life — T1: -20s Cooldown | T2: +2s Duration | T3: +2m Radius and +22 DPS with improved Spirit scaling (+0.12× spirit)
+- [2] Shoulder Charge — T1: Applies +32% Slow for 3s | T2: On Wall Hit: +0.8s Stun Duration | T3: -18s Cooldown On Hero Collide: +1.5 Weapon Damage for 6s
+- [3] Infernal Resilience — T1: +200 Max Health | T2: +18% Melee Lifesteal | T3: +20% Debuff Resist and +9% Damage Regenerated
+- [4] Seismic Impact — T1: -30s Cooldown | T2: +0.8s Stun Duration | T3: On cast, become Unstoppable for 5s and +6m Impact Radius
+### Apollo (`apollo`)
+- [1] Disengaging Sigil — T1: Gain +25% Fire Rate and +25% Bullet Speed for 8s | T2: On Player Hit: +1 stamina restored and resets Air Jump/Dash limit | T3: Can be Recast within 4s
+- [2] Riposte — T1: -9s Cooldown | T2: +100 Damage +1.25s Debuff Duration | T3: Gain 75% Bullet, Spirit &amp; Melee Lifesteal against the Riposte target for 13s
+- [3] Flawless Advance — T1: Perfect Hit on Hero: Heal 35 (+1.3× spirit) | T2: -12s Cooldown. Gain +60% Bullet Resist during lunge | T3: +1.15 Perfect Damage with improved Spirit scaling. Increased lunge speed & distance.
+- [4] Itani Lo Sahn — T1: +8m Dash Range | T2: -35s Cooldown | T3: +60% Bonus Damage
+### Baba (`baba`)
+- [1] Threadsap — T1: +8 Spirit Damage Per Bullet | T2: -12s Cooldown +6s Debuff Duration | T3: +1 Charge On Hit: Pull enemies 7m
+- [2] Granny Long Legs — T1: +2.5m Move Speed | T2: -7s Cooldown | T3: +15% Resists +50% Melee Lifesteal
+- [3] Baba's Brew — T1: +3m Radius | T2: -14s Cooldown | T3: +33.33% Brew Effectiveness
+- [4] Feed The Birds — T1: +5m Cast Range +32% Max Slow | T2: -55s Cooldown | T3: +125 Max Damage +1.5 Spirit Scaling +0.5s Max Duration
+### Bebop (`bebop`)
+- [1] Exploding Uppercut — T1: -11s Cooldown | T2: On Hero Hit: Gain fast spin-up time, 2x weapon range and +30% weapon damage for 9s | T3: On Hero Hit: Set Grapple Arm cooldown to 0 and restores +18% of your missing health
+- [2] Sticky Bomb — T1: -8s Cooldown | T2: +85 Damage | T3: On Cast: +5m Move Speed and +25% Debuff Resistance for 6s
+- [3] Grapple Arm — T1: +20% weapon damage against victims for 6s | T2: +30m Cast Range | T3: -11.5s Cooldown
+- [4] Hyper Beam — T1: -20s Cooldown | T2: +108 Damage Per Second | T3: Hyper Beam heals Bebop for 65% of its damage on Heroes. 20% on non-hero
+### Billy (`billy`)
+- [1] Bashdown — T1: -10s Cooldown | T2: +1 Charge and +2m Radius | T3: -3s Charge Time Now deals 50% Heavy Melee Damage (+0.5× spirit)
+- [2] Rising Ram — T1: On Impact: +25% Weapon Damage for 5s | T2: 0.4s Charge Duration | T3: +15% Max Health Buff Pct, +20s Max Health Buff Duration, -13s Cooldown
+- [3] Blasted — T1: While Blasted: +2.25m/s Bonus Move Speed | T2: +1 Bashdown Charge on use and +7% Wrecked Bullet Amp | T3: +50 Melee Bonus Health and increases spirit scaling (+0.6× spirit)
+- [4] Chain Gang — T1: +40% Spirit Resist & Bullet Resist | T2: -40s Cooldown | T3: +5m Range +1.3s of Unstoppable Per Hero pulled in
+### Calico (`calico`)
+- [1] Gloom Bombs — T1: -3s Cooldown | T2: Per Bomb Touch: -6% Melee Resist for 6s | T3: +3 Bomb Count
+- [2] Leaping Slash — T1: +25 Heal Amount | T2: Heroes killed within 3s grant +200 souls | T3: +100 Damage & On Hero Hit: 60% Cooldown Refund
+- [3] Ava — T1: +15s Buff Duration | T2: +15 Health Regen & +40% Max Move Speed | T3: Gain Damage Amp over time, up to 18%. Lingers for 8s
+- [4] Return to Shadows — T1: -20s Cooldown | T2: +75 Damage and +20% Move Speed | T3: On Completion: Heal for 450 and refund all ability cooldowns
+### Celeste (`celeste`)
+- [1] Light Eater — T1: +15% Spirit Lifesteal | T2: -10s Cooldown and +3m Cast Range | T3: +22 Damage and Increased Spirit Scaling (+0.2× spirit)
+- [2] Dazzling Trick — T1: +3.5m Move Speed | T2: +70 Barrier and Increased Barrier Spirit Scaling (+0.76× spirit) | T3: +0.75 Silence Duration and -20s Cooldown. Allows Shining Wonder Bounce.
+- [3] Radiant Daggers — T1: +2 Charges | T2: -22s Cooldown, +70 Impact Damage and +5m Cast Range | T3: +5% Spirit Amp per Stack, +9% Fire Rate per Stack
+- [4] Shining Wonder — T1: -14% Move Speed and -14% Dash Distance | T2: +90 Damage and Increased Spirit Scaling (+0.45× spirit) | T3: +6 Max Bounces and -30s Cooldown
+### Deadman Danny (`deadman-danny`)
+- [1] Strix Salvo — T1: -12s Cooldown | T2: +30 Damage +45 Marked Damage | T3: +2 Missiles, Longer Range, and Improved Spirit Scaling (+0.322× spirit, +0.322× spirit)
+- [2] Chimera Mk1 — T1: Heat vents faster while grounded | T2: On Hero Hit: Heal and take no self damage (+1.7× spirit) | T3: On Hero Hit: -50% Cooldown and +120 Spirit Damage
+- [3] Jettison Fuel — T1: -8s Cooldown | T2: +60 Burst Damage On Backblast Hit: +18% Fire Rate for 7s | T3: -10% Bullet Resist Shred On Backblast Hit: Apply a Mark
+- [4] Close The Deal — T1: +90 Damage | T2: -35s Cooldown | T3: +0.5s Stun +8 Damage / Meter
+### Drifter (`drifter`)
+- [1] Rend — T1: +40 Damage | T2: -8s Cooldown | T3: Deals 55% Heavy Melee Damage Silences enemies for 2s if close range (+0.55× spirit)
+- [2] Stalker's Mark — T1: -8% Bullet Resist | T2: -10s Cooldown and +3s Duration | T3: +1.5% Bleed and -40% Incoming Healing
+- [3] Bloodscent — T1: +3m/s Move Speed when around an isolated enemy hero | T2: On isolated hero death: Heal 24% of your missing health and restores 2 Stamina | T3: +12% Amplified Damage
+- [4] Eternal Night — T1: +10m Sprint Speed | T2: -40s Cooldown | T3: +2.75s Duration and +1 Max Target.
+### Dynamo (`dynamo`)
+- [1] Kinetic Pulse — T1: +1 Charge | T2: On Hit: -15% Bullet Resist and -24% Move Speed for 4s | T3: +135 Damage and +20m Cast Range
+- [2] Quantum Entanglement — T1: +6m Cast Range | T2: -6s Cooldown | T3: Reduces non-ult debuffs by 50% Replenishes 1 Charge
+- [3] Rejuvenating Aurora — T1: Aura provides +4m Move Speed during channel | T2: -20s Cooldown and +1s Duration | T3: Full move and ability use and additionally heals +2.5% of Max Health per second
+- [4] Singularity — T1: +2m Singularity Radius | T2: +0.75s Channel Duration | T3: +6% Max Health as Damage
+### Graves (`graves`)
+- [1] Jar of Dead — T1: Collecting death heals 5 health per pickup (+0.16× spirit) | T2: On Hit: Apply 24% Slow for 1s | T3: +2 Deadheads +4s Deadhead Lifetime
+- [2] Grasping Hands — T1: +2s Duration | T2: +90 Damage and +10m Wall Length | T3: +1 Ghouls Raised -14s Cooldown +0.75s Immobilize Duration
+- [3] Essence Theft — T1: +5% Max Spirit Resist Stolen | T2: +20% Max Weapon Damage Stolen | T3: +1 Max Steal Targets All Summons now apply Essence Theft
+- [4] Borrowed Decree — T1: +25% Ghoul Speed -15s Cooldown | T2: +10s Duration | T3: On Death: Deal +5% Current Health as Damage -0.3s Time To Spawn
+### Grey Talon (`grey-talon`)
+- [1] Charged Shot — T1: +1 Charges | T2: +54 Damage and -2s Charge Delay | T3: Improved damage scaling Ricochets once off walls, floors, and ceilings (+1× spirit)
+- [2] Rain of Arrows — T1: While airborne, +3 Weapon Damage and weapon damage applies 24% movement slow for 1.5s | T2: -12s Cooldown | T3: While airborne, +30% Bullet Lifesteal, +30% Spirit Lifesteal and +30% Bullet Evasion
+- [3] Spirit Snare — T1: -20s Cooldown | T2: Applies -15% Bullet Resist for 10s | T3: +1s Curse Duration and +1.5m Radius
+- [4] Guided Owl — T1: +85 Damage | T2: -40s Cooldown | T3: After hit, kills enemies that are below 22% Health
+### Haze (`haze`)
+- [1] Sleep Dagger — T1: -10% Bullet Resist Reduction for 6s on wake-up | T2: +1s Sleep Duration Applies 15 Fixation Stacks | T3: -17s Cooldown -40% Move and Dash Speed for 3s on wake-up
+- [2] Smoke Bomb — T1: +7m Invis Sprint Speed | T2: Enable 2 Ability Charges | T3: Dispels non-ult debuffs Grants +50% Bullet Lifesteal for 5s
+- [3] Fixation — T1: 40 Spirit damage and 12% slow for 2s to target every 20 stacks (+0.8× spirit) | T2: +40 Max Stacks and +5s Duration | T3: +0.11/ per Stack Scales with Weapon Damage (+0.00035× spirit)
+- [4] Bullet Dance — T1: +7 Bullet Damage | T2: +10% Fire Rate +3m Movespeed | T3: +40% Evasion -65s Cooldown
+### Holliday (`holliday`)
+- [1] Powder Keg — T1: -10s Cooldown | T2: +1 Charges | T3: +40 Impact Damage +13.3333 Burn Damage per Second -5s Charge Time Improved Spirit Scaling (+0.25× spirit, +0.083333× spirit)
+- [2] Bounce Pad — T1: -10s Cooldown | T2: You and allies gain a +4m/s move speed bonus for 4s on landing | T3: +0.7s Stomp Stun
+- [3] Crackshot — T1: -20% Fading Move Speed | T2: +49.5 Damage and -6% Bullet Resist for 5s | T3: -6s Cooldown on Hero Headshots. -3s on NPC Headshots
+- [4] Spirit Lasso — T1: +80 Damage | T2: +0.75s Duration | T3: -40s Cooldown
+### Infernus (`infernus`)
+- [1] Napalm — T1: +1 Charges | T2: Napalm Effect: +20% Lifesteal | T3: Napalm Effect: +17% Damage Taken and -33% Healing
+- [2] Flame Dash — T1: -12s Cooldown | T2: +1s Trail Duration and +20 DPS | T3: Enable 2 Ability Charges with 14s Recharge time
+- [3] Afterburn — T1: +16 Damage Per Second | T2: Burn Effect: -35% Spirit Damage | T3: +3s Max Burn Duration
+- [4] Concussive Combustion — T1: +100 Damage | T2: -65s Cooldown and +100% Explosion Lifesteal | T3: +0.9s Stun Duration and +10m Radius Increased Spirit Scaling (+0.4× spirit)
+### Ivy (`ivy`)
+- [1] Entangling Thorns — T1: +1 Charges | T2: +2m Radius and increased DPS Spirit scaling (+0.5× spirit) | T3: Enemies caught in thorns for 2s are Immobilized for +1.6s
+- [2] Kudzu Connection — T1: +2m Move Speed | T2: +8% Fire Rate and +8% Bullet Lifesteal | T3: Ability is always active
+- [3] Stone Form — T1: +6% Max Health Heal | T2: +0.75s Stun Duration | T3: -25s Cooldown and increased Damage spirit scaling (+1.2× spirit)
+- [4] Air Drop — T1: +32% Slow for 3s on enemies hit | T2: On Fly End: 300 Barrier to Ivy and ally that scales with Spirit (+0.7× spirit) | T3: Silence for 3s on enemies hit. Increases damage and barrier scaling. (+1.5× spirit, +1× spirit)
+### Kelvin (`kelvin`)
+- [1] Frost Grenade — T1: +30 Damage and +30 Heal Amount | T2: -10 Cooldown and debuff now freezes Stamina Regen | T3: +2m Radius. Damage and Heal Spirit Scaling increased. (+0.9× spirit, +0.8× spirit)
+- [2] Ice Path — T1: +2m Move Speed and +35% Bullet Resist for Kelvin while on Ice Path | T2: -25s Cooldown | T3: +30% Spirit and +20 Spirit for Kelvin while on Ice Path
+- [3] Arctic Beam — T1: -20% to Fire Rate and Move Speed | T2: +20 DPS and increased Spirit Scaling (+0.5× spirit) | T3: -13s Cooldown and Fires 2 additional Arctic Beams within 10m of the last target hit. (+0.93× spirit)
+- [4] Frozen Shelter — T1: -30s Cooldown | T2: +1.5s Duration Applies -20% Fire Rate | T3: Purges non-ult debuffs for you and your allies. +75 Health Regen and increased Spirit… (+1× spirit)
+### Lady Geist (`lady-geist`)
+- [1] Essence Bomb — T1: -5s Cooldown | T2: +2m Radius and +45 Damage. | T3: Bombs leave a toxic mess on the ground, dealing 30% of the original damage per second,…
+- [2] Life Drain — T1: +13 Damage Per Second | T2: +2.5s Duration | T3: Enables and Grants +2 Charges. Increases spirit scaling. (+0.45× spirit)
+- [3] Malice — T1: -3s Cooldown | T2: +25.2 Damage and +4 Blood Shards | T3: +8% Damage Amp
+- [4] Soul Exchange — T1: -50s Cooldown | T2: Silence enemies within 25m for 3s | T3: On cast, +60 Spirit Power, +40% Fire Rate and +50% Spirit Resistance for 8s.
+### Lash (`lash`)
+- [1] Ground Strike — T1: -10s Cooldown | T2: Struck enemies are knocked up and slowed by 40% for 3s | T3: Damage Per Meter +120% and improved scaling (+0.04× spirit, +0.008137× spirit)
+- [2] Grapple — T1: -17s Cooldown | T2: +20m Cast Range and gain +7 Weapon Damage for 6s | T3: +1 Charges OnCast: +1 Stamina and +60% Air Control +4m Jump Velocity
+- [3] Flog — T1: Apply -28% Move speed for 3s | T2: Apply -30% Fire Rate -16s Cooldown | T3: +80 Damage +25 Attack angle +15% Heal
+- [4] Death Slam — T1: +12m Max Throw Distance | T2: -35s Cooldown | T3: Stun enemies in Radius for 1.2s +6m Cast Range
+### McGinnis (`mcginnis`)
+- [1] Mini Turret — T1: +10 Turret DPS and +10m Attack Range | T2: +2 Charges | T3: +25% Turret Fire Rate and +12s Turret Lifetime
+- [2] Medicinal Specter — T1: +1.5s Duration | T2: -20s Cooldown and provides +100% Stamina Recovery | T3: +2% Max HP Regen +3m Heal Radius +40% Spirit Resist
+- [3] Spectral Wall — T1: Amplifies McGinnis's damage by +20% on hit enemies for 7s | T2: -20s Cooldown and +2s Duration | T3: Deploy 2 Mini Turrets near the wall for 8s +24% Slow
+- [4] Heavy Barrage — T1: Applies 24% movement and dash slow for 1s | T2: -45s Cooldown and +6s Duration | T3: +2m Radius and +15 Damage per Rocket with increased spirit scaling (+0.16× spirit)
+### Mina (`mina`)
+- [1] Rake — T1: +60 Damage | T2: +30 Heal per Kill -8s Cooldown | T3: +7% Missing health damage and increased Heal per Kill Spirit scaling (+1.2× spirit)
+- [2] Sanguine Retreat — T1: On Cast: Gain +25% Fire Rate for 8s and add 8 bullets | T2: -10s Cooldown | T3: +1 Recast +3m Range
+- [3] Love Bites — T1: On Proc: +24% Slow for 3s | T2: +3 Spirit Damage per Bullet & +45 Bonus Damage with increased Spirit scaling (+0.35× spirit) | T3: -5 Cooldown On Proc: +25% Fire Rate for 5s
+- [4] Nox Nostra — T1: +1.9 Damage | T2: -45s Cooldown | T3: On Hit: Deal +0.5% Current Health as Damage
+### Mirage (`mirage`)
+- [1] Fire Scarabs — T1: +7 Health Steal Per Sec | T2: +1 Charge +2s Duration | T3: -15% Damage Penalty Increased Spirit scaling (+0.13× spirit)
+- [2] Dust Devil — T1: +60 Damage | T2: -12s Cooldown +30% Evasion | T3: Recast within 6s. Increases spirit scaling. (+0.6× spirit)
+- [3] Djinn's Mark — T1: On Proc: Apply a fading 48% Slow for 0.8s | T2: +20 Base Damage and +3s Multiplier Duration | T3: -0.75s Cooldown +1 Max Marks Stun Victim for 0.5s on Max Marks
+- [4] Traveler — T1: +3m Move Speed and +20% Fire Rate | T2: -65s Cooldown | T3: Cannot be interrupted by damage Barrier gains Spirit Scaling (+0.8× spirit)
+### Mo & Krill (`mo-krill`)
+- [1] Scorn — T1: +30 Damage | T2: -5s Cooldown +1m Radius | T3: Adds a debuff to enemies that lets Mo & Krill deal +15% Damage to them. Stacks and lasts…
+- [2] Burrow — T1: +45 Spin DPS | T2: +4s Burrow time and +2m radius | T3: -20 Cooldown and +4m/s Move Speed
+- [3] Sand Blast — T1: +45 Damage and +5m Range | T2: Slow targets by -28% and reduces dash distances by -28% | T3: +1.5s Duration and -25 Cooldown
+- [4] Combo — T1: +100% lifesteal | T2: -30s Cooldown and +50% Bullet Resist | T3: +0.7s Duration and +35 Damage Per Second and increased scaling (+0.36× spirit)
+### Nurse Harrow (`nurse-harrow`)
+- [1] Leech Therapy — T1: Leeches drain stamina and restore it to you on pickup | T2: -10s Cooldown +4 Spirit Power Per Leech | T3: +1m Radius +0.3 Spirit Scaling +8 Max Leech Stacks
+- [2] Wretched Vapors — T1: -15s Cooldown +7m Cast Range | T2: +1s Duration +20% Incoming Healing | T3: +20% Rush Speed Dispels non-ult debuffs
+- [3] Healing Needles — T1: +1 Max Charge | T2: +16 Heal Per Shot Shots restore 0.6 stamina | T3: +0.4 Spirit Scaling Shots extend non-ultimate buff durations by 6%, up to their max…
+- [4] Lurking Terrors — T1: -50s Cooldown | T2: -20% Move Speed and Fire Rate +30 DPS | T3: +3s Channel Time +0.5 Spirit Scaling Takes 50% Reduced Damage while channeling
+### Paige (`paige`)
+- [1] Bookwyrm — T1: -12s Cooldown | T2: +1 Charge +2s Trail Duration +1m Radius | T3: +12m Travel Range +100 Damage +30 DPS
+- [2] Plot Armor — T1: On Barrier: +14% Fire Rate (+0.16× spirit) | T2: +100 Barrier and +2s Duration | T3: Affects up to 2 additional allies. Increases barrier scaling. (+0.5× spirit)
+- [3] Captivating Read — T1: -14s Cooldown | T2: +1s Immobilize Duration | T3: +2m Radius On Hit: Reduce Spirit Resist by -18% for 6s
+- [4] Rallying Charge — T1: +150 Heal Amount | T2: Increase width by +4 Steeds -45 Cooldown | T3: +160 Damage +0.5s Stun Duration +70% Max Amp
+### Paradox (`paradox`)
+- [1] Pulse Grenade — T1: -12s Cooldown | T2: +20 Pulse Damage and increased Spirit scaling (+0.5× spirit) | T3: +4% Damage Amp and +1.6s Duration
+- [2] Time Wall — T1: +3.5s Duration +3m Width +1m Height | T2: Silences enemies for 2.3s +35% Weapon Damage | T3: +2 Ability Charges
+- [3] Kinetic Carbine — T1: +0.4s Max Time-Stop | T2: -12s Cooldown Increases Speed Scaling (+0.06× spirit) | T3: +2s Charge Hold Duration and +40% Damage Scaling
+- [4] Paradoxical Swap — T1: 200 Barrier for 8s. Barrier scales with Spirit (+1.5× spirit) | T2: -30s Cooldown and +13m Cast Range | T3: Swaps all enemies within 7m of hit target and +10% Max Health Damage
+### Pocket (`pocket`)
+- [1] Barrage — T1: +16 Damage Per Projectile | T2: -16s Cooldown | T3: +4% Amp Per Stack and 3m Radius
+- [2] Flying Cloak — T1: +70 Damage | T2: +5 Weapon Damage for 6s | T3: +1.6s Lifetime and -10s Cooldown.
+- [3] Enchanter's Satchel — T1: -5s Cooldown | T2: +90 Damage | T3: +1.5s Duration +4m Radius -32% Move Speed and Fire Rate for 4s
+- [4] Affliction — T1: -35s Cooldown | T2: +3s Duration and +4m Radius | T3: Prevents all healing +13 DPS with increased Spirit scaling (+0.1× spirit)
+### Rat King (`rat-king`)
+- [1] Scrap Grenade — T1: -8s Cooldown | T2: +60 Detonation Damage | T3: Add an additional final Bigger Detonation (+1× spirit, +1× spirit, +0.12× spirit)
+- [2] Rat Swarm — T1: +1 Charges | T2: Increased Swarm Size +4s Debuff Duration | T3: +8 Damage and -1% Bullet Resist per Bite
+- [3] Royal Pestments — T1: +4s Duration | T2: -8s Cooldown +20% Bullet Return Chance | T3: Reduce all damage to a max of 250 +10% Max Health as Barrier
+- [4] Rule, Ratannia! — T1: +2m Move Speed -25s Cooldown | T2: +5s Flag Duration +8m Radius | T3: +150 Damage and +10% Damage Reduction
+### Rem (`rem`)
+- [1] Pillow Toss — T1: -7s Cooldown | T2: +2m Radius and applies -35% Fire Rate | T3: +100 Damage and +1 Charge
+- [2] Tag Along — T1: -8s Cooldown | T2: 35% Bonus Item Range, Duration, and Barrier Effectiveness while napping | T3: +15% Spirit Power and +35 Spirit Power while napping and for 10s after napping Improved… (+0.016× spirit, +0.34× spirit)
+- [3] Lil Helpers — T1: +1 Helper +1.5m/s Move Speed | T2: +1 Helper +15% Trooper Damage and Resist | T3: +1 Helper +15% Spirit Resist
+- [4] Naptime — T1: -1 Stamina On Wake and no Stamina Regen while sleeping | T2: +3m Radius and +0.75s Sleep Duration | T3: -55s cooldown Reduced damage and unstoppable while channeling
+### Seven (`seven`)
+- [1] Lightning Ball — T1: +1 Charges | T2: -28% move speed on hit targets and +1s Lifetime | T3: +58.5 DPS and +1.75m radius
+- [2] Static Charge — T1: -20s Cooldown | T2: +7m Radius +5m Cast range | T3: +1.1s Stun Duration +160 Damage
+- [3] Power Surge — T1: -18s Cooldown | T2: +3m Move Speed +8 Damage and increased scaling (+0.23× spirit, +0.23× spirit) | T3: +10s Duration Applies -15% Spirit Resist
+- [4] Storm Cloud — T1: +55% Bullet Resist while channeling Storm Cloud | T2: +7s Channel Time +10m Final Radius +5m Initial Radius | T3: +65 DPS +4m Flight Speed
+### Shiv (`shiv`)
+- [1] Serrated Knives — T1: +2s Bleed Duration | T2: +2 Charges | T3: +12 Bleed DPS with increased Spirit scaling (+0.07× spirit, +0.01× spirit)
+- [2] Slice and Dice — T1: -6s Cooldown | T2: +50 Impact Damage +2m Dash Range | T3: -4% Spirit Resist -2s Cooldown per Hero hit.
+- [3] Bloodletting — T1: -15s Cooldown | T2: +40% Deferred Damage Cleared | T3: +15% Incoming Damage Deferred
+- [4] Killing Blow — T1: +6 m Range +2 m/s in Full Rage. | T2: +16% Full Rage Bonus Damage -25s Cooldown | T3: +8% Enemy Health Threshold
+### Silver (`silver`)
+- [1] Slam Fire — T1: +15% Weapon Damage | T2: -10s Cooldown | T3: If you hit all shots, deal +7% current health as damage
+- [2] Boot Kick — T1: -6s Cooldown | T2: On Hero Hit: Restore 2 Stamina | T3: +80 Bonus Damage and kicked enemies deal -35% Damage for 5s
+- [3] Entangling Bola — T1: +20% Move Speed | T2: -8s Cooldown | T3: +0.75s Debuff Duration. Bola ricochets to 2 additional targets
+- [4] Lycan Curse — T1: +15% Bullet & Spirit Resistance | T2: +4 m/s Move Speed and 200 Bonus Health | T3: On Hero Kill: Refresh abilities and duration
+### Sinclair (`sinclair`)
+- [1] Vexing Bolt — T1: Bolts apply -25% Fire Rate for 5s. | T2: -13s Cooldown | T3: +126 Max Damage. +50% Assistant Damage.
+- [2] Spectral Assistant — T1: -10s Cooldown | T2: +7s Duration & 5m Range | T3: +60% Fire Rate and +12.6 Assistant Damage
+- [3] Rabbit Hex — T1: -10s Cooldown | T2: +1s Hex Duration | T3: +7% Damage Amp and +2m Radius
+- [4] Audience Participation — T1: Upgrade the Copy. | T2: Upgrade the Copy AGAIN! | T3: Upgrade the Copy ONCE AGAIN!
+### Solomon (`solomon`)
+- [1] Setup Bishop — T1: +5m Move Distance +25% Fading Slow | T2: +1 Max Pieces Can Recast within 8s | T3: +1 Square Range Impacts reduce Spirit Resist by -5%, stacking 5 times
+- [2] Kingside Knight — T1: -8s Cooldown | T2: +80 Barrier +1 Stamina | T3: Can target two allies within radius. On Self: Remove all debuffs after a move
+- [3] Rook Battery — T1: On Hit: Reduce 25% Fire Rate for 5s | T2: On Hit: 5% Current Health as Damage | T3: +1 Wall Reflects -10s Cooldown +0.5s Immobilize Duration
+- [4] Develop Queen — T1: -40s Cooldown | T2: +15% Slow +150 Checkmate Threshold | T3: +2 Moves +1 Square Range
+### The Doorman (`the-doorman`)
+- [1] Call Bell — T1: +1 Charge | T2: +30 Impact Damage +40 Explosion Damage | T3: +4.5m Radius +26s Bell Lifetime Improved Scaling (+0.35× spirit, +0.35× spirit)
+- [2] Doorway — T1: +20s Duration | T2: Grants a Barrier first time traveling through doors (+1.5× spirit) | T3: +30m Cast Range. +40m Doorway Distance and scales with Spirit Power. (+0.15× spirit)
+- [3] Luggage Cart — T1: +80 Cart Damage | T2: +25m Cast Range +90 Damage on wall impact (+0.6× spirit) | T3: -18s Cooldown and 1.25s Stun on wall impact
+- [4] Hotel Guest — T1: 1 Stamina Drain and -20 Cooldown | T2: +150 Damage +1.5s Stun on Failure to Check Out | T3: Unstoppable while the Baroness is occupied. 15s Cooldown on Failure to Check Out.
+### Venator (`venator`)
+- [1] Consecrating Grenade — T1: -5s Cooldown | T2: +1.5m Radius & +1s Burn Duration | T3: -20% Incoming Healing and allow Charges
+- [2] Gutshot — T1: +25 Damage | T2: -10s Ability Cooldown and +0.4s Stun Duration | T3: On Wall Stun: Your next heavy melee is blessed
+- [3] Hex-Lined Snap Trap — T1: -11s Cooldown | T2: +1s Immobilize Duration | T3: +1 Charge Deal +30% damage against revealed targets
+- [4] Ira Domini — T1: While Active: Gain 1.2 m/s Move Speed | T2: -15s Ability Cooldown and +65 Bonus Damage | T3: All Stakes are Blessed
+### Victor (`victor`)
+- [1] Pain Battery — T1: On Hit: Apply 32% Slow for 2s | T2: +50 Damage | T3: On Hero Hit: Heal for 15% of your missing health and increased Spirit scaling (+0.6× spirit)
+- [2] Jumpstart — T1: +3m Move Speed | T2: +70 Total HP Regen and -8s Cooldown | T3: +1 Charge +50% Debuff Resistance Increases spirit scaling (+0.9× spirit)
+- [3] Aura of Suffering — T1: Enemies receive 20% Move and Dash Slow | T2: +13 Min DPS and +34 Max DPS | T3: +1m Radius Enemies take +16% Damage
+- [4] Shocking Reanimation — T1: While On Cooldown: Gain +15% Fire Rate and 6 Spirit Damage per Bullet (+0.06× spirit) | T2: +50% Rebirth Health | T3: +175 Damage +1.5 Stun -95s Cooldown
+### Vindicta (`vindicta`)
+- [1] Stake — T1: +45 Damage | T2: -22s Cooldown | T3: +0.75s Tether Duration and +2m Capture Radius
+- [2] Flight — T1: +50% base Ammo while flying | T2: +10s Duration | T3: Hero Kills Refresh Duration. +10 Spirit Damage with increased Spirit scaling (+0.1× spirit)
+- [3] Crow Familiar — T1: Reduces Incoming Healing by -35% | T2: +0.5% Bleed Damage -16s Cooldown | T3: +2s Duration -8% Bullet Resist -8% Spirit Resist
+- [4] Assassinate — T1: -15s Cooldown | T2: +80 Max Bonus Damage | T3: +4% Weapon Damage Per Kill
+### Violet (`violet`)
+- [1] Living Ink — T1: -4s Cooldown +15m Max Drawing Distance | T2: On Empower: Gain +10% Fire Rate for 10s, stacking 5 times | T3: +45% Bullet Damage +1s Cooldown Reduction Per Hit Increased Spirit Damage Scaling (+0.4× spirit)
+- [2] Flow State — T1: On Slide: +150% Stamina Regeneration | T2: -6s Cooldown +8m Flick Range +4s Trail Duration | T3: On Slide: Gain Damage Amp over time, up to 20% for 6s
+- [3] Still Life — T1: While Drawing: Gain 15 Health Regen, refreshed for 4s on pickup (+0.15× spirit) | T2: While Drawing: Subjects deal -35% Damage | T3: +20% Move Speed -11s Cooldown +0.45s Stun Duration
+- [4] Abstract Landscape — T1: -20s Cooldown | T2: On Buff: +25% Spirit Lifesteal +15 Spirit Power | T3: +1.25s Silence Duration +4s Ability Duration
+### Viscous (`viscous`)
+- [1] Splatter — T1: +45 Damage and +1.5m Radius | T2: -14s Cooldown | T3: +1 Bounce and improved Spirit Scaling (+0.9× spirit)
+- [2] The Cube — T1: Increases Move Speed and Stamina Recovery | T2: +25 Health Regen and +1s Duration | T3: Removes all non-ult Debuffs and -20s Cooldown
+- [3] Puddle Punch — T1: +1 Charge and +20 Damage | T2: +1.5m Radius and +60% Lifesteal | T3: -14s Cooldown and now deals Heavy Melee Damage (+0.6× spirit)
+- [4] Goo Ball — T1: -25s Cooldown | T2: +70 Damage and +20% Resists | T3: +7s Duration, +0.3s Stun Duration, and +0.2 Spirit Scaling
+### Vyper (`vyper`)
+- [1] Screwjab Dagger — T1: +1 Charges | T2: On Hit: -8% Bullet Resist and -6% Bullet Resist per Stack | T3: +2 Max Stacks -2s Charge Delay On Hit: Refund 55% Charge Cooldown
+- [2] Lethal Venom — T1: +31.5 Max Venom Damage | T2: -40% Incoming Healing and -12s Cooldown | T3: Bullets also build up Lethal Venom
+- [3] Slither — T1: +20% Slide Distance | T2: +2 Stamina | T3: On Slide: Gain 180 barrier for 4s (+0.8× spirit)
+- [4] Petrifying Bola — T1: +49.5 Petrify Damage | T2: -20s Cooldown | T3: +1s Petrify Duration. Petrifies all enemies in the area.
+### Warden (`warden`)
+- [1] Alchemical Flask — T1: Hit enemies lose 1 Stamina | T2: +35 Damage and -25% Weapon Damage | T3: -7s Cooldown and +2m Radius Applies -30% Fire Rate
+- [2] Willpower — T1: +20% Move Speed and +50 Barrier | T2: -24s Cooldown and +2s Duration | T3: +30% Debuff Resistance and improved Barrier scaling (+2.1× spirit)
+- [3] Binding Word — T1: Warden deals +20% more Bullet Damage to trapped Heroes for 5s | T2: +0.75s Duration | T3: -14s Cooldown Silences enemies until they escape or are immobilized
+- [4] Last Stand — T1: +4m Radius | T2: +40 DPS -40s Cooldown +20% Hero Lifesteal | T3: +4s Duration Unstoppable and +30% Resists while channeling
+### Wraith (`wraith`)
+- [1] Card Trick — T1: +2 Charges | T2: +40 Damage and increased Spirit Scaling (+0.4× spirit) | T3: All suits are improved and higher chance for Jokers +8% Card Summon Rate (+0.5× spirit)
+- [2] Project Mind — T1: +15m Cast Range | T2: 300 Barrier for 5s. Barrier scales with Spirit Power. (+1.7× spirit) | T3: -32s Cooldown
+- [3] Full Auto — T1: -20s Cooldown | T2: +10% Fire Rate and +3s Duration | T3: Unlimited Ammo and Increased Scaling on Spirit Damage Per Bullet (+0.03× spirit)
+- [4] Telekinesis — T1: +100 Damage | T2: -45s Cooldown | T3: +1.5s Debuff Duration and +6m Throw and Cast Range
+### Yamato (`yamato`)
+- [1] Power Slash — T1: +32% Movement Slow for 3s | T2: -4s Ability Cooldown | T3: +8m Cast Range +150 Damage and Increases Spirit Power scaling (+0.53× spirit)
+- [2] Flying Slash — T1: -18s Cooldown | T2: Gain +35 Spirit Power for 6s | T3: Alt-Cast to Grapple allies +8m Cast Range Gains 1 extra charge
+- [3] Crimson Slash — T1: On Hit: +30% Melee Damage for 4s | T2: On Hero Hit: +6% Max Health Heal | T3: -10s Cooldown and increases scaling (+0.6× spirit, +0.4× spirit)
+- [4] Shadow Transformation — T1: +7 Weapon Damage | T2: +4m Move Speed and -30 Cooldown | T3: +3s Duration +30% Bullet Resist +30% Spirit Resist
+
+## Items Requiring `imbue` (9)
+Ballistic Enchantment, Compress Cooldown, Duration Extender, Echo Shard (non-ult only, slots 1-3), Mercurial Magnum, Mystic Expansion, Mystic Reverb, Quicksilver Reload, Surge of Power
+
+## Weapon Items (53)
+### Weapon Tier 1 (800 Souls · 7)
+- Close Quarters -> Point Blank — Deal additional Weapon Damage when in close range to your target.
+- Extended Magazine -> Escalating Resilience/Titanic Magazine — +30% Max Ammo, +8% Weapon Damage
+- Headshot Booster -> Headhunter — Your next headshot against an enemy Hero deals Bonus Weapon Damage.
+- High-Velocity Rounds -> Opening Rounds/Sharpshooter/Armor Piercer/Express Shot — +45% Bullet Velocity, +8% Weapon Damage
+- Monster Rounds -> Cultist Sacrifice — +25% Weapon Damage vs. NPCs, +25% Bullet Resist vs. NPCs, +1 Out of Combat Regen
+- Rapid Rounds -> Burst Fire/Swift Striker — +9% Fire Rate
+- Restorative Shot — Your next bullet will heal you based on what target you hit.
+### Weapon Tier 2 (1,600 Souls · 16)
+- Active Reload — While reloading, pressing [Reload] during the highlighted portion will instantly finish your reload and…
+- Fleetfoot [active] — Removes the Move Speed penalty while shooting.
+- Intensifying Magazine — Increases Weapon Damage as you continuously fire your weapon.
+- Kinetic Dash <- Extra Stamina — When you Dash-Jump you gain Fire Rate and bonus Ammo until your next reload. Lasts up to 7s.
+- Long Range -> Sharpshooter — Deal additional Weapon Damage when beyond a minimum distance from your target.
+- Melee Charge -> Crushing Fists — Your next Heavy Melee attack against an enemy deals increased damage.
+- Mystic Shot — Your next bullet deals bonus Spirit Damage.
+- Opening Rounds <- High-Velocity Rounds — Your attacks have additional Weapon Damage against enemies above 50% health.
+- Recharging Rush — Dealing significant Weapon Damage replenishes a charge for each of your charged abilities.
+- Slowing Bullets -> Weighted Shots — Your bullets build up a Movement Slow on enemies.
+- Spirit Shredder -> Spirit Rend — Your bullets apply a debuff that reduces the Spirit Resist of the target and grants you and your allies…
+- Split Shot [active] — Make your weapon fire multishot. Hitting more than one Hero per attack will grant a stacking weapon damage…
+- Stalker — Dealing Weapon Damage at close range opens a wound and grants you Bonus Move Speed. Wounded enemies take…
+- Swift Striker <- Rapid Rounds — +20% Fire Rate, +0.75m Sprint Speed
+- Titanic Magazine <- Extended Magazine — +100% Max Ammo, +14% Weapon Damage
+- Weakening Headshot -> Crippling Headshot — Landing a Headshot reduces their Bullet Resist.
+### Weapon Tier 3 (3,200 Souls · 19)
+- Alchemical Fire [active] — Throw a flask that explodes on contact, creating an area that does increasing Spirit Damage per second and…
+- Ballistic Enchantment [imbue] <- Mystic Expansion — Imbue an ability with increased range. Dealing damage with that ability grants you increased weapon damage…
+- Berserker — Your Weapon Damage increases as you take sustained damage.
+- Blood Tribute [active] — Toggle: Continually sacrifice Health to improve Fire Rate, Debuff Resistance and Move Speed.
+- Burst Fire <- Rapid Rounds — Briefly gain Fire Rate and Move Speed when one of your bullets hits a hero.
+- Cultist Sacrifice [active] <- Monster Rounds — Target an enemy NPC and consume it for 170% Bonus Souls and grants a powerful long lasting buff.
+- Escalating Resilience <- Extended Magazine — Grants Bullet Resist when your bullets hit a hero. Each shot can only grant one stack.
+- Express Shot <- High-Velocity Rounds — Your next attack will fire twice in quick succession with increased damage and velocity. This attack…
+- Headhunter <- Headshot Booster — Your next headshot against an enemy Hero deals Bonus Weapon Damage, Heal you, and briefly grants Bonus Move…
+- Heroic Aura [active] — Provides Bullet Resist to nearby friendly units.
+- Hollow Point — When you are above 65% health, deal additional Weapon Damage and your bullets reduce enemy Bullet Resist.
+- Hunter's Aura — Reduces nearby enemies' Bullet Resist and Fire Rate. If there is only one enemy hero nearby, this effect is…
+- Point Blank <- Close Quarters — When in close range to your target, gain Weapon Damage and your bullets apply a Movement Slow.
+- Shadow Weave [active] <- Sprint Boots — Become Stealthed. Whenever you take damage while Stealthed you get briefly revealed.
+- Sharpshooter <- Long Range+High-Velocity Rounds — Deal additional Weapon Damage when beyond a minimum distance from your target.
+- Spirit Rend <- Spirit Shredder — Your bullets apply a debuff that reduces the Spirit Resist of the target and grants you and your allies…
+- Tesla Bullets -> Capacitor — Your bullets have a chance to shock your target. The shock will jump to a nearby enemy.
+- Toxic Bullets — Your bullets build up a Bleed on enemies, causing them to lose a percentage of their Max Health over time.…
+- Weighted Shots <- Slowing Bullets — Your bullets build up a Movement Slow on enemies.
+### Weapon Tier 4 (6,400 Souls · 11)
+- Armor Piercer <- High-Velocity Rounds — Your Bullets have a chance to become unavoidable, piercing through enemies and ignoring their Bullet…
+- Capacitor [active] <- Tesla Bullets — Launch a projectile that deals Spirit damage, applies a strong slow that recovers over time, prevents…
+- Crippling Headshot <- Weakening Headshot — Landing a Headshot will reduce their Bullet, Spirit Resist, and Incoming Healing.
+- Crushing Fists <- Melee Charge — Your Melee Damage will restore ammo and apply a stacking bullet resist debuff on enemies. Heavy melee…
+- Frenzy — While you are below 50% health, you gain stat bonuses for a duration and existing debuffs on you are reduced.
+- Glass Cannon — Each hero kill grants permanent Fire Rate (up to a max of 8 times). Death results in the loss of 1 stack.
+- Lucky Shot — Your bullets have a chance to be empowered, causing them to deal bonus weapon damage on hit. Bonus damage…
+- Ricochet — Your bullets will ricochet on enemies near your target, applying any bullet procs and dealing a percentage…
+- Silencer — Your bullets build up to a Silence. Victims are immune to the build up for 10s after silence expires.
+- Spellslinger — While in-combat whenever you cast an ability or item, gain a stacking buff that improves fire rate and…
+- Spiritual Overflow <- Spirit Lifesteal — Gain bonus Fire Rate, Spirit Power and Spirit Lifesteal by charging up when shooting heroes.
+
+## Vitality Items (54)
+### Vitality Tier 1 (800 Souls · 8)
+- Extra Health -> Fortitude/Colossus — +210 Bonus Health
+- Extra Regen — +2.5 Health Regen, +1.5 Out of Combat Regen
+- Extra Stamina -> Stamina Mastery/Kinetic Dash/Arcane Surge — +1 Stamina, +12% Stamina Recovery
+- Grit [active] -> Weapon Shielding/Spirit Shielding/Guardian Ward/Reactive Barrier — Gain a Barrier for a short duration.
+- Healing Rite [active] -> Rescue Beam/Healing Nova — Grant Regen and Sprint Speed to the target. Gets dispelled if you take damage from enemy players or…
+- Melee Lifesteal -> Lifestrike — Your next Melee attack heals you. This heal is 30% effective vs non-heroes. Cooldown is 1.5x as long for…
+- Rebuttal — On a successful Parry against an enemy Hero, Heal yourself for the damage parried and returns that damage to…
+- Sprint Boots -> Trophy Collector/Enduring Speed/Shadow Weave — +2m Sprint Speed, +2 Out of Combat Regen
+### Vitality Tier 2 (1,600 Souls · 15)
+- Battle Vest — While you are above 65% health, gain Weapon Damage and Bonus Fire Rate.
+- Bullet Lifesteal -> Leech/Fury Trance/Vampiric Burst — +15% Bullet Lifesteal, +90 Bonus Health, +10% Weapon Damage
+- Debuff Reducer -> Unstoppable/Spellbreaker — Reduces the duration of all negative effects applied to you.
+- Enchanter's Emblem — While you are above 65% health, gain bonus Spirit and Cooldown Reduction.
+- Enduring Speed <- Sprint Boots -> Juggernaut — Reduces the effect of enemy Move Speed penalties.
+- Guardian Ward [active] <- Grit -> Divine Barrier — Provide the target with a Barrier and temporary Move Speed. Can be self-cast. Cooldown is reduced by half…
+- Healbane — Your Spirit Damage reduces the enemy's Incoming Healing. If an enemy hero dies under this effect, you…
+- Healing Booster -> Healing Tempo — Increases the effectiveness of your healing.
+- Reactive Barrier <- Grit -> Indomitable — Gain a Barrier when you are Stunned, Chained, Immobilized, Slept or Silenced.
+- Restorative Locket [active] — When an enemy uses an ability within 32m range from you, store one Restoration Stack. Consume all stacks to…
+- Return Fire [active] — Automatically fire a bullet towards any attacker who damages you with their abilities or weapon.
+- Spirit Lifesteal -> Leech/Spiritual Overflow/Infuser — +15% Spirit Lifesteal, +90 Bonus Health, +8 Spirit Power
+- Spirit Shielding <- Grit — Gain a Barrier whenever you take significant Spirit Damage from enemy Heroes in a small time frame.
+- Trophy Collector <- Sprint Boots — Whenever you score an assist or kill, gain extra sprint, ability range and passive soul generation. This…
+- Weapon Shielding <- Grit — Gain a Barrier whenever you take significant Weapon Damage from enemy Heroes in a small time frame.
+### Vitality Tier 3 (3,200 Souls · 14)
+- Bullet Resilience — When below 50% health, gain additional Bullet Resist.
+- Counterspell — Your next parry protects you from the damage and effects of enemy abilities and items. On a successful spell…
+- Dispel Magic [active] — Purge all non-ultimate negative effects currently applied to you. If any effects were removed, heal yourself…
+- Fortitude <- Extra Health — After not taking damage for a period, gain health regen.
+- Fury Trance [active] <- Bullet Lifesteal — Grants Fire Rate, Spirit Resistance and Move Speed, and removes the Move Speed penalty while shooting, but…
+- Healing Nova [active] <- Healing Rite — Heal yourself and nearby allies.
+- Lifestrike <- Melee Lifesteal — Your Melee Attack applies Movement Slow and heals you for a percentage of the Melee Damage dealt plus a…
+- Majestic Leap [active] — Launch yourself high into the air and grant yourself a Barrier. While in the air, you can use the active…
+- Metal Skin [active] — Become immune to bullets.
+- Rescue Beam [active] <- Healing Rite — Heals a target allied hero and yourself for a percentage of Max Health. Once while healing, you can Pull the…
+- Spirit Resilience — When below 50% health, gain additional Spirit Resist.
+- Stamina Mastery <- Extra Stamina — Allows an additional use of Air Jump or Air Dash before landing.
+- Veil Walker — Walking through a cosmic veil grants you Stealth, Heal and increased Move Speed.
+- Warp Stone [active] — Teleport straight ahead, gaining Bullet Resist.
+### Vitality Tier 4 (6,400 Souls · 17)
+- Cheat Death — When you would take lethal damage, instead become temporarily death immune and remove all non-stun debuffs.…
+- Colossus [active] <- Extra Health — Grow larger in size, gaining Bullet Resist, Spirit Resist, and Melee Damage. Nearby enemies suffer from Slow…
+- Divine Barrier [active] <- Guardian Ward — Remove all non-stun debuffs from the target and provide them with a Barrier and Move Speed. Can be…
+- Diviner's Kevlar — Upon casting an ultimate ability gain a Barrier and temporary Spirit Power.
+- Healing Tempo <- Healing Booster — Applying Heal to yourself or an ally grants the target Bonus Fire Rate and Bonus Move Speed. Does not apply…
+- Indomitable <- Reactive Barrier — The next Stun, Chain, Immobilize, Sleep, Silence or Fear is automatically cleansed. When this happens, you…
+- Infuser [active] <- Spirit Lifesteal — Gain Spirit Lifesteal and Spirit Power.
+- Inhibitor — Your bullets build up to reduce the target's outgoing damage and apply healing reduction.
+- Juggernaut <- Enduring Speed — Enemies that shoot you have their Fire Rate slowed.
+- Leech <- Bullet Lifesteal+Spirit Lifesteal — Reduces the effect of enemy applied healing reduction.
+- Phantom Strike [active] — Teleport to an enemy target and pull them to the ground. Dealing damage, Move speed reduction and Disarm.
+- Plated Armor — Gain a chance to either deflect incoming bullets, preventing all Weapon Damage or prevent all on-hit effects…
+- Siphon Bullets — Your bullets temporarily steal Max HP from enemies. Enemies regain their stolen health when the debuff…
+- Spellbreaker <- Debuff Reducer — The next instance of high Spirit Damage you take is significantly reduced.
+- Unstoppable [active] <- Debuff Reducer — Temporarily suppress negative status effects and become immune to Stun, Silence, Sleep, Root, and Disarm.…
+- Vampiric Burst [active] <- Bullet Lifesteal — Grants Lifesteal, Fire Rate, and Ammo. This added Ammo is not limited by your max magazine size.
+- Witchmail — Taking heavy hits of Spirit Damage from an enemy reduces a random ability cooldown.
+
+## Spirit Items (49)
+### Spirit Tier 1 (800 Souls · 8)
+- Extra Charge -> Rapid Recharge — +1 Bonus Ability Charges, +7 Bonus Spirit Power for Charged Abilities
+- Extra Spirit -> Improved Spirit/Surge of Power — +10 Spirit Power
+- Golden Goose Egg [active] — Gain souls over time, as long as you are alive.
+- Mystic Burst -> Tankbuster — Charges up over time with Bonus Spirit Damage, causing abilities dealing more than 80 damage to deal…
+- Mystic Expansion [imbue] -> Greater Expansion/Ballistic Enchantment — Imbue an ability to increase its range and effect radius.
+- Mystic Regeneration -> Radiant Regeneration — Dealing Spirit Damage to enemy Heroes grants you Bonus Regen. Stacks when dealing damage to different heroes.
+- Rusted Barrel [active] -> Disarming Hex — Target an enemy to reduce their Fire Rate and Bullet Resistance.
+- Spirit Strike -> Spirit Snatch — When you perform a Light or Heavy Melee attack against a hero, deal extra Spirit Damage with the attack and…
+### Spirit Tier 2 (1,600 Souls · 12)
+- Arcane Surge <- Extra Stamina — After you Dash-Jump, the next ability you use within 7s will have bonus Range, Duration, and Spirit Power.
+- Bullet Resist Shredder — Reduces Bullet Resist on enemies when you deal Spirit Damage.
+- Cold Front [active] -> Arctic Blast — Release an expanding ice blast that deals Spirit Damage and Slows targets it hits.
+- Compress Cooldown [imbue] -> Superior Cooldown — Imbue an ability to reduce its Cooldown.
+- Duration Extender [imbue] -> Superior Duration — Imbue an ability to increase its Duration.
+- Improved Spirit <- Extra Spirit -> Boundless Spirit — +18 Spirit Power, +1.5 Out of Combat Regen
+- Mystic Slow -> Lightning Scroll — When the target takes Spirit Damage, they have their Move Speed reduced.
+- Mystic Vulnerability -> Escalating Exposure — When an enemy takes Spirit Damage, they have their Spirit Resist reduced.
+- Quicksilver Reload [imbue] -> Mercurial Magnum — Your imbued ability charges up over time with Bonus Spirit Damage, Bonus Fire Rate, and reloads bullets on…
+- Slowing Hex [active] -> Vortex Web — Slows movement of enemy target. Also Silences their movement-based items and abilities. Increases the…
+- Spirit Sap [active] -> Focus Lens — Target an enemy to reduce their Spirit Resist and Spirit Power.
+- Suppressor — When you deal Spirit Damage to enemies, you also reduce their Fire Rate.
+### Spirit Tier 3 (3,200 Souls · 13)
+- Decay [active] — Inflict damage over time to a target, dealing damage based on their current health. Decay's damage is…
+- Disarming Hex [active] <- Rusted Barrel — Disarms enemy target and reduces their Bullet Resist.
+- Greater Expansion <- Mystic Expansion — Increases the range and effect radius of your abilities and items.
+- Knockdown [active] — Apply a Stun after 2s. Stun duration is increased against airborne targets. Increases the target's gravity…
+- Radiant Regeneration <- Mystic Regeneration — While in-combat, Heal and gain bonus Movement Speed for a short duration when you cast an ability.
+- Rapid Recharge <- Extra Charge — +2 Bonus Ability Charges, +30% Faster Time Between Charges, +14% Cooldown Reduction For Charged Abilities,…
+- Silence Wave [active] — Launch an expanding projectile which Silences enemies for a short duration and deals impact damage. Silence…
+- Spirit Snatch <- Spirit Strike — When you perform a Light or Heavy Melee attack against a hero, the attack deals extra Spirit Damage and…
+- Superior Cooldown <- Compress Cooldown -> Transcendent Cooldown — Reduces the Cooldown of your abilities.
+- Superior Duration <- Duration Extender — Increases the duration of your abilities and items.
+- Surge of Power [imbue] <- Extra Spirit — Imbue an ability with permanent Spirit Power. When that ability is used, gain bonus Move Speed and maintain…
+- Tankbuster <- Mystic Burst — Charges up over time with Bonus Spirit Damage, causing abilities dealing more than 165 damage to deal…
+- Torment Pulse — Periodically deals Spirit Damage to the closest two enemies nearby.
+### Spirit Tier 4 (6,400 Souls · 16)
+- Arctic Blast [active] <- Cold Front — Release an expanding ice blast that deals Spirit Damage, Freezing and then Slowing targets it hits. Slowed…
+- Boundless Spirit <- Improved Spirit — +15% Spirit Power, +30 Spirit Power, +75 Bonus Health, +4 Out of Combat Regen
+- Cursed Relic [active] — Curses an enemy - interrupting, Silencing, Disarming, and preventing item usage. Removes all non-ultimate…
+- Echo Shard [active,imbue:non-ult] — Reset the cooldown of the imbued non-ultimate ability. This item's cooldown is increased by the cooldown of…
+- Escalating Exposure <- Mystic Vulnerability — Dealing Spirit Damage applies a stacking Spirit Amp that increases your Spirit Damage to the target.
+- Ethereal Shift [active] — Instantly enter a void state and become Invulnerable for a short duration.
+- Focus Lens [active] <- Spirit Sap — Target an enemy to Silence them. A portion of all damage dealt during the silence gets applied to the target…
+- Lightning Scroll <- Mystic Slow — Damage from your ultimate applies a Stun and deals Bonus Spirit Damage after a short delay.
+- Magic Carpet [active] — Summon a Magic Carpet that will fly you away. While flying you are immune to slows and doing any action will…
+- Mercurial Magnum [imbue] <- Quicksilver Reload — Your imbued ability charges up over time with Bonus Spirit Damage, Bonus Fire Rate, and reloads bullets on…
+- Mystic Reverb [imbue] — Imbue an ability with Lifesteal and to apply slow on a hit target and deal an additional percentage of the…
+- Refresher [active] — Reset the cooldown of all your abilities and restore all your charges.
+- Scourge [active] — Apply Spirit Resist, Debuff Resist and an aura on a friendly target that deals Spirit damage to enemies…
+- Spirit Burn — Dealing significant Spirit Damage to an enemy within 5s causes an explosion dealing damage and a burn to…
+- Transcendent Cooldown <- Superior Cooldown — Reduces the Cooldown of your abilities and items.
+- Vortex Web [active] <- Slowing Hex — Throw a vacuum grenade, pulling all enemies into a small area and applying Slowing Hex. Alt Cast to Target…
